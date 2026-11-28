@@ -1,0 +1,42 @@
+//
+//  AlbumDetailPage.swift
+//  Final Project
+//
+//  Created by Samantha Chang on R 8/11/23.
+//
+
+import SwiftUI
+import MediaPlayer
+
+struct AlbumDetailPage: View {
+    //Because that property has no default value, Swift automatically generates an initializer that accepts an album.
+    let album: MPMediaItemCollection
+    let index: Int = 0
+    var body: some View {
+        ScrollView{
+            VStack{
+                ForEach(0..<album.items.count, id: \.self) { index in  //Iterable: album.items.indices(array of indices)
+                    let song = album.items[index]
+                    NavigationLink { // handles user press
+                        LyricsPage(song: song)
+                    } label: {
+                        HStack(){
+                            Text("\(index + 1)")
+                            Text(song.title ?? "Unknown song")
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    Divider()
+                    // Closes NavigationLink
+
+                }
+            }
+        }
+        
+    }
+
+}
+
+//#Preview{
+//    AlbumDetailPage()
+//}

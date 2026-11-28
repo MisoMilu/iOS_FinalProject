@@ -45,7 +45,8 @@ struct LibraryView: View {
                             //each album needs its own clickable image.
                             NavigationLink{
                                 //After-click destination
-                                Text("Album Detail Page")
+                                AlbumDetailPage(album: album)
+                                //Next To-Do: show the individual songs - in another file
                                 
                             }label:{
                                 //clickable content
@@ -88,6 +89,8 @@ struct LibraryView: View {
                     }
                 }
                 // Initially, ForEach has no albums to display. Once .onAppear fills the @State array, SwiftUI reevaluates the view and ForEach displays the albums.
+                
+                //tells SwiftUI to retrieve your albums when the view appears.
                 .onAppear{ // use onAppeart on Scroll Veiw
                     albums = musicService.getAlbum()
                     playlist = musicService.getPlaylist()

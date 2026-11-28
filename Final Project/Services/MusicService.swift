@@ -5,6 +5,7 @@
 //  Created by Samantha Chang on R 8/11/18.
 //
 
+//Which songs are in my library? Getters of album and songs
 import Foundation
 
 import MediaPlayer // iOS built-in library - access user's apple music library. but it is not HTTP API
@@ -32,6 +33,7 @@ class MusicService {
         
     }
     
+    
     // Define 3 get functions
     // 1. getAlbum()
     // 2. getPlaylist()
@@ -56,6 +58,11 @@ class MusicService {
         return songs
     }
     
+    //musicService.getSongs() → Retrieves all songs in the user's music library.
+    
+    
+    
+   // album.items → Retrieves only the songs belonging to that particular album.
     
     
 }
