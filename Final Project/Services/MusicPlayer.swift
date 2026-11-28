@@ -5,7 +5,7 @@
 //  Created by Samantha Chang on R 8/11/28.
 //
 
-//Which song is playing, and at what time?
+//Which song is playing, and at what time? Controls play and pause of the song
 import Foundation
 import MediaPlayer
 

@@ -16,10 +16,13 @@ struct LyricsPage: View {
     let musicPlayer = MusicPlayer()
     
     var body: some View { // align each view to the left
+        let lyrics = song.lyrics ?? "" // Get song lyrics; use an empty string if nil
+        
         VStack(alignment: .leading){ //
             // We will display lyrics here
             Text(song.title ?? "Unknown Song")
-            Text(song.lyrics ?? "No lyrics")
+
+            Text(lyrics.isEmpty ? "No lyrics available" : lyrics)// If lyrics are empty, show a message; otherwise, display the lyrics
             
         }
         .frame(maxWidth: .infinity, alignment: .leading) // Making each View wide as the screen. align the contents in box to the left
@@ -28,6 +31,7 @@ struct LyricsPage: View {
         .onAppear{
         // Code that runs when this view appears
             musicPlayer.playSong(song:song)
+            print("Lyrics:", song.lyrics as Any)
         }
     }
 }
