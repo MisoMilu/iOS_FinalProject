@@ -11,9 +11,13 @@ struct PlayerControlsView: View {
     
     
     // Use the SAME MusicPlayer as LyricsPage
-    let musicPlayer: MusicPlayer
+    //OLD WAY:
+    //let musicPlayer: MusicPlayer
+    //@State var isPlaying: Bool = true
     
-    @State var isPlaying: Bool = true
+    // NEW WAY: Observe changes to the shared MusicPlayer
+    @ObservedObject var musicPlayer: MusicPlayer
+    
     @State private var currentTime: Double = 0
     @State private var song_length: Double = 0
     @State private var isDraggingSlider: Bool = false
@@ -67,16 +71,16 @@ struct PlayerControlsView: View {
                 Image(systemName: "backward.end.fill")
                 
                 Button{
-                    if isPlaying{
+                    if musicPlayer.isPlaying{
                         musicPlayer.pauseSong()  // Pauses the actual music
-                        isPlaying.toggle()       // Changes true → false
+                        //musicPlayer.isPlaying.toggle()       // Changes true → false
                     }else{
                         musicPlayer.resumeSong()
-                        isPlaying.toggle()
+                        //musicPlayer.isPlaying.toggle()
                     }
                     
                 }label:{
-                    Image(systemName: isPlaying ? "pause.circle.fill" : "play.circle.fill")
+                    Image(systemName: musicPlayer.isPlaying ? "pause.circle.fill" : "play.circle.fill")
                         .font(.system(size: 40))
                 }
                 
