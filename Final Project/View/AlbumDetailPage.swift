@@ -9,16 +9,21 @@ import SwiftUI
 import MediaPlayer
 
 struct AlbumDetailPage: View {
+    
     //Because that property has no default value, Swift automatically generates an initializer that accepts an album.
     let album: MPMediaItemCollection
     let index: Int = 0
+    
+    // Observe the shared music playback system UI (passed from LibraryView)
+    @ObservedObject var musicPlayer: MusicPlayer
+    
     var body: some View {
         ScrollView{
             VStack{
                 ForEach(0..<album.items.count, id: \.self) { index in  //Iterable: album.items.indices(array of indices)
                     let song = album.items[index]
                     NavigationLink { // handles user press
-                        LyricsPage(song: song)
+                        LyricsPage(song: song, musicPlayer: musicPlayer)
                     } label: {
                         HStack(){
                             Text("\(index + 1)")

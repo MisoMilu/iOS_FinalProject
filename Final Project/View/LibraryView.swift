@@ -18,11 +18,17 @@ struct LibraryView: View {
     //we use 3 types of objects 1. MPMediaPlaylist (playlist)
     //                          2. MPMediaItemCollection(album)
     //                          3. MPMediaItem(songs)
-    let musicService =  MusicService()
     
     @State var albums: [MPMediaItemCollection] = []
     @State var playlist: [MPMediaItemCollection] = []
     @State var songs: [MPMediaItem] =  []
+
+    
+    // Retrieve albums, playlists, and songs
+    let musicService = MusicService()
+
+    // Observe the shared music playback system UI (passed from ContentView)
+    @ObservedObject var musicPlayer: MusicPlayer
     
     // This only creates an array describing how the columns should look.
     let columns = [
@@ -45,7 +51,7 @@ struct LibraryView: View {
                             //each album needs its own clickable image.
                             NavigationLink{
                                 //After-click destination
-                                AlbumDetailPage(album: album)
+                                AlbumDetailPage(album: album, musicPlayer: musicPlayer)
                                 //Next To-Do: show the individual songs - in another file
                                 
                             }label:{
@@ -105,6 +111,6 @@ struct LibraryView: View {
 }
 
 
-#Preview("LibraryView") {
-    LibraryView()
-}
+//#Preview("LibraryView") {
+//    LibraryView()
+//}

@@ -13,7 +13,11 @@ import MediaPlayer
 struct LyricsPage: View {
     
     let song: MPMediaItem // user selected song passed into LyricsPage
-    let musicPlayer = MusicPlayer()
+    
+    // OLD WAY let musicPlayer = MusicPlayer()
+    //NEW WAY
+    @ObservedObject var musicPlayer: MusicPlayer
+    
     let lyricService = LyricService()
     @State  private var lyricText = "Loading lyrics..." // @State's default value
     @State private var showControls = true

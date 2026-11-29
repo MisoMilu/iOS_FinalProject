@@ -1,8 +1,14 @@
 import SwiftUI
 import Playgrounds
-
+// top-level view of app.
+//right place to create our shared MusicPlayer instance
 struct ContentView: View {
     let musicService = MusicService()
+    
+    // Create and own one shared MusicPlayer instance.
+    // @StateObject preserves the same object across UI updates
+    //Content view owns the object, other views shares it
+    @StateObject private var musicPlayer = MusicPlayer()
     
     @State var started = false
     @State var permissionGranted = false
@@ -10,7 +16,7 @@ struct ContentView: View {
     var body: some View {
         
         if started {
-            LibraryView()
+            LibraryView(musicPlayer: musicPlayer) //pass in the musicPlayer into LibraryView
         }else if permissionGranted{
             VStack{
                 Text("Permission Granted!")

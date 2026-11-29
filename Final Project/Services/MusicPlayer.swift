@@ -19,6 +19,7 @@ class MusicPlayer: ObservableObject{
 
     // Store the currently selected song
     // Optional (?) because no song may have been selected yet
+    // @Published Notifies observers when a property changes
     @Published var currentSong: MPMediaItem?
     
     
