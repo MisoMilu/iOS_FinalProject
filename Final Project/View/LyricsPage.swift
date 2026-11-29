@@ -14,24 +14,70 @@ struct LyricsPage: View {
     
     let song: MPMediaItem // user selected song passed into LyricsPage
     let musicPlayer = MusicPlayer()
-    
+    let lyricService = LyricService()
+    @State  private var lyricText = "Loading lyrics..." // @State's default value
+    @State private var showControls = true
+    @State private var lyricLines: [LyricLine] = []
+ 
     var body: some View { // align each view to the left
-        let lyrics = song.lyrics ?? "" // Get song lyrics; use an empty string if nil
-        
-        VStack(alignment: .leading){ //
-            // We will display lyrics here
-            Text(song.title ?? "Unknown Song")
-
-            Text(lyrics.isEmpty ? "No lyrics available" : lyrics)// If lyrics are empty, show a message; otherwise, display the lyrics
+       // let lyrics = song.lyrics ?? "" // Get song lyrics; use an empty string if nil
+        ZStack(alignment: .bottom){
+            ScrollView{
+                //Show lyrics
+                VStack(alignment: .leading){
+                    Text(song.title ?? "Unknown Song")
+                    //OLD WAY: Text(lyricText)//conver lyricText from String to a view here
+                    
+                    // NEW WAY: Display each parsed lyric line separately
+                    ForEach(lyricLines.indices, id: \.self) { index in
+                        Text(lyricLines[index].text) // just display text part
+                    }
+                }
+                //Align lyrics toward the left. Making each View wide as the screen. align the contents in box to the left
+                .frame(maxWidth: .infinity, alignment: .leading)
+                //Give text space from the screen edges
+                .padding()
+            }
+            .contentShape(Rectangle()) // Make the ScrollView's rectangular area tappable
+            .onTapGesture {
+                // What should happen when the user taps?
+                showControls.toggle()
+                
+            }
             
+            if showControls{
+                PlayerControlsView(musicPlayer: musicPlayer)
+            }
         }
-        .frame(maxWidth: .infinity, alignment: .leading) // Making each View wide as the screen. align the contents in box to the left
-        //add space top left right 
-        .padding()
         .onAppear{
         // Code that runs when this view appears
+        //Start music when the overall page appears
             musicPlayer.playSong(song:song)
             print("Lyrics:", song.lyrics as Any)
+        }
+        .task{
+            //.task is a SwiftUI view modifier that lets you run asynchronous code associated with a view.
+            //Fetch lyrics when the overall page appears
+            // Your existing LRCLIB API code
+            do {
+                let response = try await lyricService.fetchLyrics(// call fetchLyrics() from the API
+                trackName: song.title ?? "",
+                artistName: song.artist ?? ""
+                )
+                
+                // Store the raw lyrics string (big chunch of String)
+                lyricText = response.syncedLyrics ?? "No lyrics avaliable"
+                
+                // Create an instance of our lyrics parser
+                let parser = LyricsParser()
+
+                // Convert the synchronized lyrics string into an array of LyricLine
+                lyricLines = parser.parse(lyrics: lyricText)
+            }
+            catch{
+                //Because lyricsText is marked with @State, SwiftUI knows its value changed and updates the existing Text(lyricsText) view.
+                lyricText = "Failed to load lyrics"
+            }
         }
     }
 }

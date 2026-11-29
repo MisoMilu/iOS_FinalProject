@@ -10,5 +10,5 @@ import Foundation
 
 struct LyricsResponse: Decodable {
     let plainLyrics: String?
-    let syncedLyrics: String?
+    let syncedLyrics: String? // we kept accessing {response.syncedLyrics}
 }
