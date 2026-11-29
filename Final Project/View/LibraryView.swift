@@ -25,13 +25,16 @@ struct LibraryView: View {
     
     // Tracks whether the user is currently on LyricsPage (hide MiniPlayer)
     @State private var isLyricsPageOpen: Bool = false
-
+    
+    // Controls whether to present LyricsPage from the Mini Player
+    @State private var openLyricsPage: Bool = false
     
     // Retrieve albums, playlists, and songs
     let musicService = MusicService()
 
     // Observe the shared music playback system UI (passed from ContentView)
     @ObservedObject var musicPlayer: MusicPlayer
+    
     
     // This only creates an array describing how the columns should look.
     let columns = [
@@ -113,9 +116,32 @@ struct LibraryView: View {
             // 1. A song has been selected
             // 2. The user is NOT on LyricsPage
                 if musicPlayer.currentSong != nil && !isLyricsPageOpen{
-                    MiniPlayerView(musicPlayer: musicPlayer)
+                    MiniPlayerView(musicPlayer: musicPlayer, openLyricsPage: $openLyricsPage)
                 }
         }
+            // fullScreenCover presents another view over the entire screen.
+            // isPresented requires a binding to a Boolean.
+            // When openLyricsPage becomes true, SwiftUI presents the content
+            // inside the following closure
+            // If showControls is true, display the drag indicator.
+            // Otherwise, hide the drag indicator.
+            .fullScreenCover(isPresented: $openLyricsPage) {
+                    // currentSong is optional (MPMediaItem?).
+                   // Use if let to safely unwrap it into an MPMediaItem.
+                   if let song = musicPlayer.currentSong {
+                       LyricsPage(
+                            // Pass the currently selected song
+                           song: song,
+                           // Pass the same shared observable MusicPlayer
+                           musicPlayer: musicPlayer,
+                           // Allow LyricsPage to control Mini Player visibility
+                           isLyricsPageOpen: $isLyricsPageOpen,
+                           // Do not restart playback when entering
+                           // LyricsPage from the Mini Player
+                           shouldRestartSong: false
+                       )
+                   }
+               }
        
         
     }

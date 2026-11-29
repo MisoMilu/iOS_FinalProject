@@ -32,7 +32,7 @@ struct AlbumDetailPage: View {
                         //isLyricsPageOpen     // Pass the current Boolean value
                         //$isLyricsPageOpen    // Pass a binding to the Boolean
                         
-                        LyricsPage(song: song, musicPlayer: musicPlayer, isLyricsPageOpen: $isLyricsPageOpen)
+                        LyricsPage(song: song, musicPlayer: musicPlayer, isLyricsPageOpen: $isLyricsPageOpen, shouldRestartSong: true)
                     } label: {
                         HStack(){
                             Text("\(index + 1)")

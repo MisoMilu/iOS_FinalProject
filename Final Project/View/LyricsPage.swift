@@ -20,12 +20,20 @@ struct LyricsPage: View {
     
     let lyricService = LyricService()
     @State  private var lyricText = "Loading lyrics..." // @State's default value
-    @State private var showControls = true
+    // Controls the visibility of playback controls and drag indicator
+    @State private var showControls = false
+    
     @State private var lyricLines: [LyricLine] = []
     
     // Receive the binding originally created in LibraryView
     @Binding var isLyricsPageOpen: Bool
- 
+    
+    // Determines whether entering LyricsPage should restart playback
+    let shouldRestartSong: Bool
+    
+    //Lets user to drag down the Lyrics Pages using Dismiss()
+    @Environment(\.dismiss) private var dismiss
+    
     var body: some View { // align each view to the left
        // let lyrics = song.lyrics ?? "" // Get song lyrics; use an empty string if nil
         ZStack(alignment: .bottom){
@@ -44,6 +52,7 @@ struct LyricsPage: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 //Give text space from the screen edges
                 .padding()
+                .padding(.top, 70)
             }
             .contentShape(Rectangle()) // Make the ScrollView's rectangular area tappable
             .onTapGesture {
@@ -51,22 +60,46 @@ struct LyricsPage: View {
                 showControls.toggle()
                 
             }
-            
-            if showControls{
-                PlayerControlsView(musicPlayer: musicPlayer)
+            //.fullScreenCover() doesnt provide drag indicator :(
+            if showControls {
+                VStack {
+                    // Downward button at the top
+                    Button {
+                        dismiss()
+                    } label: {
+                        Image(systemName: "chevron.down")
+                            .font(.title2)
+                            .foregroundStyle(.gray)
+                            .frame(width: 150, height: 100)
+                            .contentShape(Rectangle())
+                    }
+                    .padding(.top, 10)
+                    Spacer()
+
+                    // Playback controls at the bottom
+                    PlayerControlsView(musicPlayer: musicPlayer)
+                }
             }
         }
+        // hide the navigation button!
+        .navigationBarBackButtonHidden(true)
         .onAppear{
         // Code that runs when LyricsPage appears
-        //Start music when the overall page appears
-            musicPlayer.playSong(song:song)
+           // musicPlayer.playSong(song:song)
             print("Lyrics:", song.lyrics as Any)
             // Tell LibraryView that LyricsPage is now open
             isLyricsPageOpen = true
+            
+            // Only restart the song if requested
+                if shouldRestartSong {
+                    musicPlayer.playSong(song: song)
+                }
         }
         .onDisappear {
             // Runs when LyricsPage disappears
+            print("LyricsPage disappeared!")
             isLyricsPageOpen = false
+            
         }
         .task{
             //.task is a SwiftUI view modifier that lets you run asynchronous code associated with a view.

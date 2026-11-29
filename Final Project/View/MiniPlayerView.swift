@@ -13,6 +13,8 @@ struct MiniPlayerView: View {
     //Received shared musicPlayer
     @ObservedObject var musicPlayer: MusicPlayer
     
+    // Receive the binding from LibraryView
+    @Binding var openLyricsPage: Bool
     
     var body: some View {
         HStack {
@@ -42,6 +44,7 @@ struct MiniPlayerView: View {
                 Text(musicPlayer.currentSong?.artist ?? "Unknown Artist")
                     .font(.caption)
             }
+    
             // 3. Play/Pause button
             Spacer()
             Button{
@@ -58,6 +61,13 @@ struct MiniPlayerView: View {
                     .font(.system(size: 40))
             }
             
+        }
+        .contentShape(Rectangle())
+        .onTapGesture {
+            openLyricsPage = true
+       
+        // Debug: Check whether the tap gesture works
+            print("Mini Player tapped:", openLyricsPage)
         }
         .padding()
         .background(.regularMaterial)
