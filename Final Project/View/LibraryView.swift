@@ -22,6 +22,9 @@ struct LibraryView: View {
     @State var albums: [MPMediaItemCollection] = []
     @State var playlist: [MPMediaItemCollection] = []
     @State var songs: [MPMediaItem] =  []
+    
+    // Tracks whether the user is currently on LyricsPage (hide MiniPlayer)
+    @State private var isLyricsPageOpen: Bool = false
 
     
     // Retrieve albums, playlists, and songs
@@ -38,72 +41,80 @@ struct LibraryView: View {
     ]
     
     var body: some View {
-        NavigationStack{
-            ScrollView{
-                VStack{
-                    Text("My Playlists")
-                        .font(.largeTitle)
-                        .bold()
-                    //LazyGRid puts the alumn name in grid form
-                    LazyVGrid(columns: columns, spacing: 24){
-                        //persistentID helps SwiftUI identify each playlist individually when the array changes.
-                        ForEach(albums,id: \.persistentID){ album in
-                            //each album needs its own clickable image.
-                            NavigationLink{
-                                //After-click destination
-                                AlbumDetailPage(album: album, musicPlayer: musicPlayer)
-                                //Next To-Do: show the individual songs - in another file
-                                
-                            }label:{
-                                //clickable content
-                                //Display album
-                                VStack{
+        ZStack(alignment:.bottom){
+            NavigationStack{
+                ScrollView{
+                    VStack{
+                        Text("My Playlists")
+                            .font(.largeTitle)
+                            .bold()
+                        //LazyGRid puts the alumn name in grid form
+                        LazyVGrid(columns: columns, spacing: 24){
+                            //persistentID helps SwiftUI identify each playlist individually when the array changes.
+                            ForEach(albums,id: \.persistentID){ album in
+                                //each album needs its own clickable image.
+                                NavigationLink{
+                                    //After-click destination
+                                    AlbumDetailPage(album: album, musicPlayer: musicPlayer, isLyricsPageOpen: $isLyricsPageOpen) //// $ Give me a connection to the original state
+                                    //Next To-Do: show the individual songs - in another file
                                     
-                                    //1. UiImage
-                                    if let artwork = album.representativeItem?.artwork{
-                                        // This checks whether an MPMediaItemArtwork object exists. if its nil, run else-block
-                                        if let actual_image = artwork.image(at: CGSize(width: 300, height: 300)){
-                                            //This checks whether an image exists in the MPMediaItemArtwork object
-                                            //If it does exist, print out the Image we retrieved
-                                            Image(uiImage: actual_image)
-                                                .resizable() //Allows SwiftUI to resize the image.
-                                                .scaledToFill()//Makes the image fill its frame while preserving its proportions.
-                                                .frame(width: 100, height:100)
-                                                .clipped()
-                                            
+                                }label:{
+                                    //clickable content
+                                    //Display album
+                                    VStack{
+                                        
+                                        //1. UiImage
+                                        if let artwork = album.representativeItem?.artwork{
+                                            // This checks whether an MPMediaItemArtwork object exists. if its nil, run else-block
+                                            if let actual_image = artwork.image(at: CGSize(width: 300, height: 300)){
+                                                //This checks whether an image exists in the MPMediaItemArtwork object
+                                                //If it does exist, print out the Image we retrieved
+                                                Image(uiImage: actual_image)
+                                                    .resizable() //Allows SwiftUI to resize the image.
+                                                    .scaledToFill()//Makes the image fill its frame while preserving its proportions.
+                                                    .frame(width: 100, height:100)
+                                                    .clipped()
+                                                
+                                            }else{
+                                                Image(systemName: "music.note")
+                                            }
                                         }else{
+                                            //Default art for Empty artwork
                                             Image(systemName: "music.note")
                                         }
-                                    }else{
-                                        //Default art for Empty artwork
-                                        Image(systemName: "music.note")
+                                        //2. Title
+                                        //confusing part: we only read the top song in each album to figure out what kind of albums there are. because the album title is not stored in the albumn object
+                                        // album → a collection of songs.
+                                        // representativeItem → one song from that collection.
+                                        // albumTitle → the album name stored in that song's metadata.
+                                        Text(album.representativeItem?.albumTitle ?? "Unknown album") // album title is optional
+                                            .font(.caption)
+                                            .lineLimit(1) // Limit text to be only 1 line
+                                            .fixedSize(horizontal: true, vertical: false)//Let the text keep its full natural width
+                                            .frame(width: 100, alignment: .leading)
+                                            .clipped()// cut natrually
                                     }
-                                    //2. Title
-                                    //confusing part: we only read the top song in each album to figure out what kind of albums there are. because the album title is not stored in the albumn object
-                                    // album → a collection of songs.
-                                    // representativeItem → one song from that collection.
-                                    // albumTitle → the album name stored in that song's metadata.
-                                    Text(album.representativeItem?.albumTitle ?? "Unknown album") // album title is optional
-                                        .font(.caption)
-                                        .lineLimit(1) // Limit text to be only 1 line
-                                        .fixedSize(horizontal: true, vertical: false)//Let the text keep its full natural width
-                                        .frame(width: 100, alignment: .leading)
-                                        .clipped()// cut natrually
                                 }
                             }
                         }
                     }
+                    // Initially, ForEach has no albums to display. Once .onAppear fills the @State array, SwiftUI reevaluates the view and ForEach displays the albums.
+                    
+                    //tells SwiftUI to retrieve your albums when the view appears.
+                    .onAppear{ // use onAppeart on Scroll Veiw
+                        albums = musicService.getAlbum()
+                        playlist = musicService.getPlaylist()
+                        songs = musicService.getSongs()
+                    }
+                    
                 }
-                // Initially, ForEach has no albums to display. Once .onAppear fills the @State array, SwiftUI reevaluates the view and ForEach displays the albums.
-                
-                //tells SwiftUI to retrieve your albums when the view appears.
-                .onAppear{ // use onAppeart on Scroll Veiw
-                    albums = musicService.getAlbum()
-                    playlist = musicService.getPlaylist()
-                    songs = musicService.getSongs()
-                }
-                
             }
+            // Show Mini Player only when:
+            // 1. A song has been selected
+            // 2. The user is NOT on LyricsPage
+                if musicPlayer.currentSong != nil && !isLyricsPageOpen{
+                    MiniPlayerView(musicPlayer: musicPlayer)
+                }
         }
        
         

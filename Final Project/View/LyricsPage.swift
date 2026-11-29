@@ -22,6 +22,9 @@ struct LyricsPage: View {
     @State  private var lyricText = "Loading lyrics..." // @State's default value
     @State private var showControls = true
     @State private var lyricLines: [LyricLine] = []
+    
+    // Receive the binding originally created in LibraryView
+    @Binding var isLyricsPageOpen: Bool
  
     var body: some View { // align each view to the left
        // let lyrics = song.lyrics ?? "" // Get song lyrics; use an empty string if nil
@@ -54,10 +57,16 @@ struct LyricsPage: View {
             }
         }
         .onAppear{
-        // Code that runs when this view appears
+        // Code that runs when LyricsPage appears
         //Start music when the overall page appears
             musicPlayer.playSong(song:song)
             print("Lyrics:", song.lyrics as Any)
+            // Tell LibraryView that LyricsPage is now open
+            isLyricsPageOpen = true
+        }
+        .onDisappear {
+            // Runs when LyricsPage disappears
+            isLyricsPageOpen = false
         }
         .task{
             //.task is a SwiftUI view modifier that lets you run asynchronous code associated with a view.

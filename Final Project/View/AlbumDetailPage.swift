@@ -17,13 +17,22 @@ struct AlbumDetailPage: View {
     // Observe the shared music playback system UI (passed from LibraryView)
     @ObservedObject var musicPlayer: MusicPlayer
     
+    // Receive a binding to the Boolean owned by LibraryView
+    @Binding var isLyricsPageOpen: Bool
+    
     var body: some View {
         ScrollView{
             VStack{
                 ForEach(0..<album.items.count, id: \.self) { index in  //Iterable: album.items.indices(array of indices)
                     let song = album.items[index]
                     NavigationLink { // handles user press
-                        LyricsPage(song: song, musicPlayer: musicPlayer)
+                        
+                        //the $ means you're passing a binding to the property, rather than just its current value.
+                        //$ Pass Binding to another view
+                        //isLyricsPageOpen     // Pass the current Boolean value
+                        //$isLyricsPageOpen    // Pass a binding to the Boolean
+                        
+                        LyricsPage(song: song, musicPlayer: musicPlayer, isLyricsPageOpen: $isLyricsPageOpen)
                     } label: {
                         HStack(){
                             Text("\(index + 1)")
