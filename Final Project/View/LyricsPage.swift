@@ -39,13 +39,15 @@ struct LyricsPage: View {
         ZStack(alignment: .bottom){
             ScrollView{
                 //Show lyrics
-                VStack(alignment: .leading){
+                VStack(alignment: .center, spacing: 28) {
                     Text(song.title ?? "Unknown Song")
                     //OLD WAY: Text(lyricText)//conver lyricText from String to a view here
                     
                     // NEW WAY: Display each parsed lyric line separately
                     ForEach(lyricLines.indices, id: \.self) { index in
                         Text(lyricLines[index].text) // just display text part
+                            .font(.system(size: 28, weight: .bold))
+                            .multilineTextAlignment(.center)
                     }
                 }
                 //Align lyrics toward the left. Making each View wide as the screen. align the contents in box to the left
