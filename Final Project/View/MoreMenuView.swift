@@ -11,9 +11,13 @@ import PhotosUI // Apple's photo picker framework
 //By AI
 struct MoreMenuView: View {
     //dont show previous menu
+    
     @State private var showBackgroundMenu = false
     @State private var showPhotoPicker = false
     @State private var selectedPhoto: PhotosPickerItem? = nil
+    
+    //modifies the parent's image when the user selects a photo
+    @Binding var backgroundImage: UIImage?
 
     var body: some View {
         Menu {
@@ -62,7 +66,18 @@ struct MoreMenuView: View {
         .photosPicker(
                     isPresented: $showPhotoPicker,
                     selection: $selectedPhoto,
-                    matching: .images
-                )
+                    matching: .images)
+        // NEW: Load the photo whenever the user selects one
+        .onChange(of: selectedPhoto) {
+            Task {//async
+                if let data = try? await selectedPhoto?.loadTransferable(
+                    type: Data.self
+                ) {
+                    backgroundImage = UIImage(data: data)
+
+                    print("Photo loaded:", backgroundImage != nil)
+                }
+            }
+        }
     }
 }

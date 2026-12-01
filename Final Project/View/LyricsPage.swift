@@ -9,6 +9,7 @@ import SwiftUI
 import MediaPlayer
 import Translation
 
+
 //Displays lyrics on the screen
 
 struct LyricsPage: View {
@@ -45,9 +46,15 @@ struct LyricsPage: View {
     @State private var translationConfiguration:
         TranslationSession.Configuration? = nil // from Translation class! (performs actual translation) tells apple which language to which language
     
+    //Owns the image and displays it as the background
+    @State private var backgroundImage: UIImage? = nil
+    
+    //
+    
     var body: some View { // align each view to the left
        // let lyrics = song.lyrics ?? "" // Get song lyrics; use an empty string if nil
         ZStack(alignment: .bottom){
+          
             ScrollView{
                 //Show lyrics
                 VStack(alignment: .center, spacing: 28) {
@@ -96,15 +103,36 @@ struct LyricsPage: View {
                     PlayerControlsView(musicPlayer: musicPlayer)
                 }
             }
+        
+            
         } //outer ZStack
         // Place the menu at the top-right corner
         .overlay(alignment: .topTrailing) {
             if showControls {
-                MoreMenuView()
+                MoreMenuView(backgroundImage: $backgroundImage)
                     .padding(.trailing, 20)
                     .padding(.top, 10)
             }
         }
+        //.background() places something behind the existing view
+        .background {
+            if let backgroundImage = backgroundImage {
+                //gemonetry reader : read the available width and height of a view.
+                GeometryReader { geometry in
+                    Image(uiImage: backgroundImage)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(
+                            width: geometry.size.width,
+                            height: geometry.size.height
+                        )
+                        .clipped()
+                }
+                .ignoresSafeArea()
+                .allowsHitTesting(false)
+            }
+        }
+        
         
         // hide the navigation button!
         .navigationBarBackButtonHidden(true)
