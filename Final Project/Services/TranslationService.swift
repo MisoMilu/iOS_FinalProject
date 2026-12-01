@@ -30,20 +30,89 @@ class TranslationService{
             //Property 1: source language
             //Property 2: Target language
             
-            var translatedLyrics: [String] = []
-            
+         
+            // OLD WAY: Create an empty array to store translated lyrics
+            // var translatedLyrics: [String] = []
+
+            // NEW WAY: Create an array of empty strings
+            // Same number of elements as the original lyrics
+            var translatedLyrics = Array(
+                repeating: "",
+                count: lyrics.count
+            )
+
+            // Store all translation requests for batch translation
+            var requests: [TranslationSession.Request] = []
+
+            // Store the original index of each lyric line
+            var originalIndices: [Int] = []
+
+            // OLD WAY: Translate each lyric line individually
+            /*
             for line in lyrics {
-                
+
                 // Skip empty lyric lines
                 if line.isEmpty {
-                        translatedLyrics.append("")
-                        continue
+                    translatedLyrics.append("")
+                    continue
                 }
 
                 let response = try await session.translate(line)
-                translatedLyrics.append(response.targetText) // access the string property in response(TranslationSession.response) object
+
+                translatedLyrics.append(response.targetText)
+                // Access the string property in the
+                // response (TranslationSession.Response) object
             }
-            return translatedLyrics //Return the [String]
+            */
+
+            // NEW WAY: Batch translation
+
+            // 1. Loop through the lyrics and prepare requests
+            for index in lyrics.indices {
+
+                // Skip empty lyric lines
+                if lyrics[index].isEmpty {
+                    continue
+                }
+
+                // Create a translation request for each lyric line
+                let request = TranslationSession.Request(
+                    sourceText: lyrics[index]
+                )
+
+                // Add the request to the requests array
+                requests.append(request)
+
+                // Remember the original index of the lyric line
+                originalIndices.append(index)
+            }
+
+            // If there are no requests, skip translation
+            if requests.isEmpty {
+                return translatedLyrics
+            }
+
+            /* 2. Send all requests together to Apple's TranslationSession
+             Instead of calling translate() for every lyric line
+             Call translations() only once outside the for loop
+             */
+
+            let responses = try await session.translations(
+                from: requests
+            )
+
+            // 3. Store the translated lyrics in their original positions
+            for index in responses.indices {
+
+                translatedLyrics[originalIndices[index]] =
+                    responses[index].targetText
+
+                // Access the string property in the
+                // response (TranslationSession.Response) object
+            }
+
+            return translatedLyrics // Return the [String]
+        
     }
     
 }

@@ -83,9 +83,12 @@ struct LyricsPage: View {
                         Image(systemName: "chevron.down")
                             .font(.title2)
                             .foregroundStyle(.gray)
-                            .frame(width: 150, height: 100)
+                            .frame(width: 50, height: 50)
                             .contentShape(Rectangle())
                     }
+                    //show at the left side
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.leading, 20)
                     .padding(.top, 10)
                     Spacer()
 
@@ -93,7 +96,16 @@ struct LyricsPage: View {
                     PlayerControlsView(musicPlayer: musicPlayer)
                 }
             }
+        } //outer ZStack
+        // Place the menu at the top-right corner
+        .overlay(alignment: .topTrailing) {
+            if showControls {
+                MoreMenuView()
+                    .padding(.trailing, 20)
+                    .padding(.top, 10)
+            }
         }
+        
         // hide the navigation button!
         .navigationBarBackButtonHidden(true)
         .onAppear{
