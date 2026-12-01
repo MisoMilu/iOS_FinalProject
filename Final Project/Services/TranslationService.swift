@@ -16,12 +16,12 @@ import Translation // Translation class provided by Apple (built-in)
 // -> [String]: Returns an array of translated lyric lines.
 
 class TranslationService{
-
+    //Organizes the translation process for your lyrics
     func translateLyrics(
         // An array containing the original lyric lines
         lyrics: [String],
         
-        //TranlstionSession Object:
+        //Needs a TranlstionSession Object later on:
         session: TranslationSession) async throws -> [String] {
             //Translation Logic
             
@@ -33,6 +33,13 @@ class TranslationService{
             var translatedLyrics: [String] = []
             
             for line in lyrics {
+                
+                // Skip empty lyric lines
+                if line.isEmpty {
+                        translatedLyrics.append("")
+                        continue
+                }
+
                 let response = try await session.translate(line)
                 translatedLyrics.append(response.targetText) // access the string property in response(TranslationSession.response) object
             }

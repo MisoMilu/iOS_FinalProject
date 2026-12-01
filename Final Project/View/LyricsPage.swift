@@ -7,6 +7,7 @@
 
 import SwiftUI
 import MediaPlayer
+import Translation
 
 //Displays lyrics on the screen
 
@@ -31,8 +32,18 @@ struct LyricsPage: View {
     // Determines whether entering LyricsPage should restart playback
     let shouldRestartSong: Bool
     
-    //Lets user to drag down the Lyrics Pages using Dismiss()
+    //Lets user to press Button down and hide Lyrics Pages using Dismiss()
     @Environment(\.dismiss) private var dismiss
+    
+    // Create a TranslationService object to access translateLyrics()
+    let translationService = TranslationService() //Organizes the translation process for your lyrics
+    
+    // Stores the translated lyrics and updates the UI when they change
+    @State private var translatedLyrics: [String] = []
+    
+    //Store the source and target language configuration
+    @State private var translationConfiguration:
+        TranslationSession.Configuration? = nil // from Translation class! (performs actual translation) tells apple which language to which language
     
     var body: some View { // align each view to the left
        // let lyrics = song.lyrics ?? "" // Get song lyrics; use an empty string if nil
@@ -121,11 +132,50 @@ struct LyricsPage: View {
 
                 // Convert the synchronized lyrics string into an array of LyricLine
                 lyricLines = parser.parse(lyrics: lyricText)
+                
+                // Set the source and target languages for translation
+                if !lyricLines.isEmpty {
+                    translationConfiguration = TranslationSession.Configuration(
+                        source: Locale.Language(identifier: "ja"), //Japanese for now, later
+                        target: Locale.Language(identifier: "en")
+                    )
+                }
             }
             catch{
                 //Because lyricsText is marked with @State, SwiftUI knows its value changed and updates the existing Text(lyricsText) view.
                 lyricText = "Failed to load lyrics"
             }
+        }
+        .translationTask(translationConfiguration) { session in
+            //put in Task cause its aysnc func
+            //prepare original lyrics for input
+            //extracted orginal text in a new array.
+               var originalLyrics: [String] = []
+
+          //  for line in lyricLines {
+         //       originalLyrics.append(line.text)
+          //  }
+           //call translate lyrics  :)
+        // when call a async throws function -> start with try await
+            print("1. Translation task started")
+
+            for line in lyricLines{
+                
+                originalLyrics.append(line.text)
+            }
+
+            do {
+                translatedLyrics = try await translationService.translateLyrics(
+                    lyrics:  originalLyrics,
+                    session: session
+                )
+
+                print("Translated lyrics:", translatedLyrics)
+
+            } catch {
+                print("Translation failed:", error)
+            }
+
         }
     }
 }
