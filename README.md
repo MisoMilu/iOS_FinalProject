@@ -147,4 +147,5 @@ Screenshots and demonstration videos will be added as development progresses.
 
 🚧 Currently in development.
 
-This project is being developed as my iOS Bootcamp Final Project.
+This project is being developed as my iOS Bootcamp Final Project.<img width="359" height="782" alt="0525D6E3-922B-47C1-9859-54CB85E247DF_4_5005_c" src="https://github.com/user-attachments/assets/002878b9-94bc-4e1a-aef1-bb493cd45693" />
+
