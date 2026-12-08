@@ -139,37 +139,47 @@ Throughout this project, I have learned how to:
 
 One major challenge was maintaining consistent playback behavior when navigating between the music library, album details, Mini Player, and Lyrics Page. Another challenge was designing a flexible lyrics interface that can eventually support multiple languages and pronunciation systems.
 
-## Screenshots and Demo
+## Screenshots
 
 1. Start page: Asks for user permission to connect to Apple Music account
 <img width="200" alt="1" src="https://github.com/user-attachments/assets/742d64fe-86fe-4ffe-84c8-8c7c50640235" />
 
+
 2. Shows saved albums (click the album image to view list of songs)
 <img width="200" alt="2" src="https://github.com/user-attachments/assets/d4b5f31c-51e1-4368-877f-458da7d1e8e7" />
+
 
 3. Shows list of songs
 <img width="200" alt="3" src="https://github.com/user-attachments/assets/5fde914b-065f-4bd0-bf83-7cd10e7e74b0" />
 
+
 4. Click to show the lyric and play the song
 <img width="200" alt="4" src="https://github.com/user-attachments/assets/191634cf-bea7-4c9e-a60c-3669bcdaeb63" />
+
 
 5. Control buttons at the bottom
 <img width="200" alt="5" src="https://github.com/user-attachments/assets/5b419d30-e0b8-41c5-8c8c-ab08bd7c0af4" />
 
+
 6. Settings on top right: Change background, Lyric Settings (still under development)
 <img width="200" alt="6" src="https://github.com/user-attachments/assets/6bc41009-4fb6-4389-b12a-930233cac739" />
+
 
 7. Change Background -> Take photo, Choose photo, Choose File
 <img width="200" alt="7" src="https://github.com/user-attachments/assets/435a5440-a544-4357-8219-e947b9d31e5c" />
 
+
 8. Select background in photos library
 <img width="200" alt="8" src="https://github.com/user-attachments/assets/883dd339-6838-46a7-95fa-474a92a51440" />
+
 
 9. Exit the song will show MiniPlayer at the bottom. Click the mini player to go back to the original song
 <img width="200" alt="9" src="https://github.com/user-attachments/assets/c2df5f0d-e2e6-4aa2-ac3e-40cabd6cb008" />
 
-Demo video link: 
+
+## Demo video link: 
 https://youtube.com/shorts/jrwF23zJQpQ?is=xKEP7YowXwFMk60G
+
 It doesn't have the music sound acutally playing because of copyright issues. Sorry about that!
 
 ## Project Status
