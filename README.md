@@ -96,6 +96,9 @@ The main goal of this project is to help users enjoy music in different language
 - Conditional rendering
 - Asynchronous programming with `async/await`
 - API requests and JSON decoding
+- Model: Defines the structure of data.
+- Service: Handles data retrieval, processing, and application logic.
+- View: Handles the user interface and user interactions.
 
 ## Project Architecture
 
