@@ -18,6 +18,11 @@ struct LyricLineView: View {
     var body: some View {
         // Your code here
         VStack(spacing: 8) {
+            //Display Lyric Line View (original lyrics)
+            Text(originalText)
+                .font(.system(size: 28, weight: .bold))
+                .multilineTextAlignment(.center)
+            
             // Display translated lyrics
             LyricsTranslatedView(translatedText: translatedText)
 

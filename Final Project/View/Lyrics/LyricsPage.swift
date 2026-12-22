@@ -63,9 +63,13 @@ struct LyricsPage: View {
                     
                     // NEW WAY: Display each parsed lyric line separately
                     ForEach(lyricLines.indices, id: \.self) { index in
-                        Text(lyricLines[index].text) // just display text part
-                            .font(.system(size: 28, weight: .bold))
-                            .multilineTextAlignment(.center)
+                        LyricLineView(
+                            originalText: lyricLines[index].text,
+                            //check whether the translation is avaliable
+                            translatedText: translatedLyrics.indices.contains(index)
+                            ? translatedLyrics[index]
+                            : ""
+                        )
                     }
                 }
                 //Align lyrics toward the left. Making each View wide as the screen. align the contents in box to the left

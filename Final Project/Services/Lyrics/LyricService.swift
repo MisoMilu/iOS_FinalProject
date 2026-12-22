@@ -14,7 +14,7 @@ import MediaPlayer
 class LyricService{ // see slides of meeting 7
     
     func fetchLyrics(trackName: String, artistName: String) async throws -> LyricsResponse {
-        // Step 1: Create the LRCLIB URL -
+        // Step 1: Create the LRCLIB URL - (Free & Open Lyrics Library)
         
         //We need to convert the original URL into URLComponents so we can add information to the URL that tells the API exactly which song we want.
         var url = URLComponents(string: "https://lrclib.net/api/get")!

@@ -8,7 +8,7 @@
 import Foundation
 import NaturalLanguage // Apple built in library to detect language
 
-// All By AI
+// By AI a lot
 class LanguageService {
 
     // Receive lyrics and return the detected language
@@ -17,7 +17,6 @@ class LanguageService {
         let language = NLLanguageRecognizer.dominantLanguage(
             for: lyrics
         )
-
         return language
     }
 }
