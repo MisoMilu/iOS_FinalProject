@@ -1,13 +1,14 @@
 import SwiftUI
+import SwiftData // Apple's persistent storage framework
 
-@main struct MyApp: App {
-    var body: some Scene {
+@main struct MyApp: App {  //    Marks the starting point of your application
+    //entrypoint of App
+    var body: some Scene { //Defines the overall application
         WindowGroup {
             ContentView()
-            // make network call - 2 weeks ago 
-            // differet
-            // endpoint your
-            //
         }
+        // Configure storage for CachedTranslation objects
+        .modelContainer(for: CachedTranslation.self)
+        //By attaching the model container here, all descendant views can access the same database through the SwiftUI environment
     }
 }

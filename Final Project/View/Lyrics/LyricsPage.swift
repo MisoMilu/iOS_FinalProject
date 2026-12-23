@@ -8,7 +8,8 @@
 import SwiftUI
 import MediaPlayer
 import Translation
-import NaturalLanguage
+import NaturalLanguage //language identifier
+import SwiftData
 
 
 //Displays lyrics on the screen
@@ -37,8 +38,15 @@ struct LyricsPage: View {
     //Lets user to press Button down and hide Lyrics Pages using Dismiss()
     @Environment(\.dismiss) private var dismiss
     
+    // Access the shared SwiftData context
+    // Allows us to save, retrieve, update and delete cached data
+    @Environment(\.modelContext) private var modelContext
+    
     // Create a TranslationService object to access translateLyrics()
     let translationService = TranslationService() //Organizes the translation process for your lyrics
+    
+    // Responsible for saving and retrieving translated lyrics
+    let cacheService = TranslationCacheService()
     
     // Stores the translated lyrics and updates the UI when they change
     @State private var translatedLyrics: [String] = []
@@ -71,7 +79,7 @@ struct LyricsPage: View {
     
     // Prevent playback from restarting when returning from settings
     @State private var hasStartedPlayback = false
-    
+
     // Update the translation configuration
     // whenever the target language changes
     private func updateTranslationConfiguration() {
@@ -82,8 +90,40 @@ struct LyricsPage: View {
         // Only translate if the original and target
         // languages are different
         if let language = detectedLanguage,
-           language != targetLanguage {
+           language != targetLanguage,
+           !lyricLines.isEmpty {
+            // Prepare original lyric lines for comparison
+            var originalLyrics: [String] = []
 
+            for line in lyricLines {
+                originalLyrics.append(line.text)
+            }
+            
+            // Check whether this translation is already saved
+            do {
+                if let cached = try cacheService.getCachedTranslation(
+                    songID: String(song.persistentID),
+                    sourceLanguage: language.rawValue,
+                    targetLanguage: targetLanguage.rawValue,
+                    context: modelContext
+                ),
+                cached.originalLyrics == originalLyrics,
+                cached.translatedLyrics.count == originalLyrics.count {
+
+                    // Use the saved translation
+                    translatedLyrics = cached.translatedLyrics
+
+                    // No new translation is needed
+                    translationConfiguration = nil
+                    isTranslating = false
+
+                    print("Cache hit! Using saved translation.")
+
+                    return
+                }
+            } catch {
+                print("Cache lookup failed:", error)
+            }
             translationConfiguration = TranslationSession.Configuration(
                 source: Locale.Language(identifier: language.rawValue),
                 target: Locale.Language(identifier: targetLanguage.rawValue)
@@ -91,6 +131,22 @@ struct LyricsPage: View {
 
         } else {
             translationConfiguration = nil
+            isTranslating = false
+        }
+    }
+    
+    // Save a translation and handle database errors
+    private func cacheTranslation(_ translation: CachedTranslation) {
+        do {
+            try cacheService.saveTranslation(
+                translation: translation,
+                context: modelContext
+            )
+
+            print("Translation successfully cached!")
+
+        } catch {
+            print("Caching failed:", error)
         }
     }
     
@@ -279,6 +335,31 @@ struct LyricsPage: View {
             //prepare original lyrics for input
             //extracted orginal text in a new array.
                var originalLyrics: [String] = []
+            
+            // Identify the current song
+            let songID = String(song.persistentID)
+
+            // Remember the languages used for this translation request
+            // Make sure the original language was successfully detected
+            guard let sourceLanguageCode = detectedLanguage?.rawValue else {
+                return
+            }
+            
+            let targetLanguageCode = targetLanguage.rawValue
+            //language represents the language itself, while language.rawValue retrieves its associated string.Ex: "japanese" == "jp"
+            let cachedTranslation = CachedTranslation(
+                songID: songID,
+                sourceLanguage: sourceLanguageCode,
+                // Requested language code
+                targetLanguage: targetLanguageCode,
+
+                // Checks whether the original lyrics have changed
+                originalLyrics: originalLyrics,
+
+                // Stores the translation
+                translatedLyrics: translatedLyrics
+                
+            )
 
           //  for line in lyricLines {
          //       originalLyrics.append(line.text)
@@ -294,17 +375,31 @@ struct LyricsPage: View {
             isTranslating = true // Show loading indicator
 
             do {
-                translatedLyrics = try await translationService.translateLyrics(
-                    lyrics:  originalLyrics,
+                let result = try await translationService.translateLyrics(
+                    lyrics: originalLyrics,
                     session: session
                 )
 
-                print("Translated lyrics:", translatedLyrics)
+            // Only use the result if the request is still current
+                if !Task.isCancelled &&
+                    targetLanguage.rawValue == targetLanguageCode {
+                    translatedLyrics = result
+                       // Create a cache object after translation succeeds
+                    let cachedTranslation = CachedTranslation(
+                        songID: songID,
+                        sourceLanguage: sourceLanguageCode,
+                        targetLanguage: targetLanguageCode,
+                        originalLyrics: originalLyrics,
+                        translatedLyrics: result
+                    )
+                    cacheTranslation(cachedTranslation)
+                }
 
-            } catch {
-                print("Translation failed:", error)
-            }
+               } catch {
+                   print("Translation failed:", error)
+               }
             isTranslating = false // Hide loading indicator
+            
         }
     }
 }
