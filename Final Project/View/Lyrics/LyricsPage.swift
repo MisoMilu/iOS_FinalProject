@@ -8,6 +8,7 @@
 import SwiftUI
 import MediaPlayer
 import Translation
+import NaturalLanguage
 
 
 //Displays lyrics on the screen
@@ -49,7 +50,24 @@ struct LyricsPage: View {
     //Owns the image and displays it as the background
     @State private var backgroundImage: UIImage? = nil
     
-    //
+    // Controls the visibility of the language settings popup (because parents are responsible for it)
+    @State private var showLanguageSettings = false
+    
+    // Controls whether translated lyrics are displayed
+    @State private var showTranslation = true
+    
+    // Tracks whether translation is currently in progress
+    @State private var isTranslating = false
+    
+    // Detect the language of the original lyrics
+    let languageService = LanguageService()
+    
+    // Stores the automatically detected language of the song
+    @State private var detectedLanguage: NLLanguage? = nil
+    
+    // Stores the user's preferred translation language
+    // English is the default for now
+    @State private var targetLanguage: NLLanguage = .english
     
     var body: some View { // align each view to the left
        // let lyrics = song.lyrics ?? "" // Get song lyrics; use an empty string if nil
@@ -61,12 +79,19 @@ struct LyricsPage: View {
                     Text(song.title ?? "Unknown Song")
                     //OLD WAY: Text(lyricText)//conver lyricText from String to a view here
                     
+                    // NEW: Show loading indicator while translating
+                       if isTranslating && showTranslation {
+                           ProgressView("Translating lyrics...")
+                               .font(.caption)
+                               .foregroundStyle(.secondary)
+                       }
+                    
                     // NEW WAY: Display each parsed lyric line separately
                     ForEach(lyricLines.indices, id: \.self) { index in
                         LyricLineView(
                             originalText: lyricLines[index].text,
                             //check whether the translation is avaliable
-                            translatedText: translatedLyrics.indices.contains(index)
+                            translatedText: translatedLyrics.indices.contains(index) && showTranslation
                             ? translatedLyrics[index]
                             : ""
                         )
@@ -111,11 +136,22 @@ struct LyricsPage: View {
             
         } //outer ZStack
         // Place the menu at the top-right corner
+        // Top-right three-dot menu
         .overlay(alignment: .topTrailing) {
             if showControls {
-                MoreMenuView(backgroundImage: $backgroundImage)
+                MoreMenuView(backgroundImage: $backgroundImage, showLanguageSettings: $showLanguageSettings)
                     .padding(.trailing, 20)
                     .padding(.top, 10)
+
+            }
+        }
+        // Centered language settings popup
+        .overlay(alignment: .center) {
+            if showLanguageSettings {
+                LanguageSettingsView(
+                    showLanguageSettings: $showLanguageSettings, // Connect data to the languageSettingsView File
+                    showTranslation: $showTranslation
+                )
             }
         }
         //.background() places something behind the existing view
@@ -152,11 +188,10 @@ struct LyricsPage: View {
                     musicPlayer.playSong(song: song)
                 }
         }
-        .onDisappear {
+        .onDisappear{
             // Runs when LyricsPage disappears
             print("LyricsPage disappeared!")
             isLyricsPageOpen = false
-            
         }
         .task{
             //.task is a SwiftUI view modifier that lets you run asynchronous code associated with a view.
@@ -174,15 +209,36 @@ struct LyricsPage: View {
                 // Create an instance of our lyrics parser
                 let parser = LyricsParser()
 
-                // Convert the synchronized lyrics string into an array of LyricLine
+                // 1. Convert the synchronized lyrics string into an array of LyricLine
                 lyricLines = parser.parse(lyrics: lyricText)
                 
-                // Set the source and target languages for translation
-                if !lyricLines.isEmpty {
+                // 2. Combine the parsed lyrics into one string without timestamps
+                var originalText: String = ""
+
+                for line in lyricLines {
+                    originalText += line.text + "\n"
+                }
+
+                // 3. Detect the original language
+                detectedLanguage = languageService.detectLanguage(
+                    lyrics: originalText
+                )
+
+                print("Detected language:", detectedLanguage as Any)
+
+                // 4. Configure translation
+                // Only configure translation if a language was detected and the original language differs from the target language
+                if let language = detectedLanguage,
+                   language != targetLanguage {
+
                     translationConfiguration = TranslationSession.Configuration(
-                        source: Locale.Language(identifier: "ja"), //Japanese for now, later
-                        target: Locale.Language(identifier: "en")
+                        source: Locale.Language(identifier: language.rawValue),
+                        target: Locale.Language(identifier: targetLanguage.rawValue)
                     )
+                } else {
+                    // No translation needed or language detection failed
+                    translationConfiguration = nil
+                    translatedLyrics = []
                 }
             }
             catch{
@@ -207,6 +263,7 @@ struct LyricsPage: View {
                 
                 originalLyrics.append(line.text)
             }
+            isTranslating = true // Show loading indicator
 
             do {
                 translatedLyrics = try await translationService.translateLyrics(
@@ -219,7 +276,7 @@ struct LyricsPage: View {
             } catch {
                 print("Translation failed:", error)
             }
-
+            isTranslating = false // Hide loading indicator
         }
     }
 }

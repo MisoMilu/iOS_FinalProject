@@ -15,9 +15,14 @@ struct MoreMenuView: View {
     @State private var showBackgroundMenu = false
     @State private var showPhotoPicker = false
     @State private var selectedPhoto: PhotosPickerItem? = nil
+    // Controls whether the Lyrics Settings popup appears
+    @State private var showLyricsSettings = false
     
     //modifies the parent's image when the user selects a photo
     @Binding var backgroundImage: UIImage?
+
+    // Allows MoreMenuView to open the language settings popup
+    @Binding var showLanguageSettings: Bool
 
     var body: some View {
         Menu {
@@ -36,6 +41,7 @@ struct MoreMenuView: View {
             .disabled(true)
             Button {
                 print("Lyrics Settings clicked")
+                showLyricsSettings = true
             } label: {
                 Label("Lyrics Settings", systemImage: "line.3.horizontal")
             }
@@ -77,6 +83,23 @@ struct MoreMenuView: View {
 
                     print("Photo loaded:", backgroundImage != nil)
                 }
+            }
+        }
+        .confirmationDialog(
+            "Lyric display settings",
+            isPresented: $showLyricsSettings
+        ) {
+            Button("Color") {
+                // Color settings 
+            }
+
+            Button("Style") {
+                // Style settings
+            }
+
+            Button("Translate") {
+                // Translation settings
+                showLanguageSettings = true
             }
         }
     }

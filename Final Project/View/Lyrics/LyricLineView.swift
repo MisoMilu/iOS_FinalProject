@@ -24,7 +24,10 @@ struct LyricLineView: View {
                 .multilineTextAlignment(.center)
             
             // Display translated lyrics
-            LyricsTranslatedView(translatedText: translatedText)
+            
+            if !translatedText.isEmpty {
+                LyricsTranslatedView(translatedText: translatedText)
+            }
 
         }
         
