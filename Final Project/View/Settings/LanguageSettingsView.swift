@@ -19,57 +19,54 @@ struct LanguageSettingsView: View {
     // Receive and modify the user's selected target language
     @Binding var targetLanguage: NLLanguage
     
-    // Controls whether the language selection popup appears
-    @State private var showLanguagePicker = false
-
     var body: some View {
-        VStack(spacing: 20) {
-            Text("Language Settings")
-                .font(.title2)
-                .bold()
-
-            // NEW: Display the detected language
-            if let language = detectedLanguage {
-                Text(
-                    Locale.current.localizedString(
-                        forLanguageCode: language.rawValue
-                    ) ?? "Unknown Language"
-                )
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            }
-
-            // Allow the user to show or hide translations
-            Toggle("Show Translation", isOn: $showTranslation)
-            
-            //button between show translation and done button
-            Button{
-                showLanguagePicker = true
-            }label:{
-                HStack {
+            VStack(spacing: 20) {
+                Text("Language Settings")
+                    .font(.title2)
+                    .bold()
+                
+                // NEW: Display the detected language
+                if let language = detectedLanguage {
+                    Text(
+                        Locale.current.localizedString(
+                            forLanguageCode: language.rawValue
+                        ) ?? "Unknown Language"
+                    )
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                }
+                
+                // Allow the user to show or hide translations
+                Toggle("Show Translation", isOn: $showTranslation)
+                
+                //button between show translation and done button
+                NavigationLink {
+                    // Destination page
+                    TranslationLanguageView(
+                        targetLanguage: $targetLanguage
+                    )
+                } label:{
+                    HStack {
                         Text("Translate to")
-
+                        
                         Spacer()
-
+                        
                         // Display the currently selected target language
                         Text(
                             Locale.current.localizedString(
                                 forLanguageCode: targetLanguage.rawValue
                             ) ?? "Unknown Language"
                         )
-
+                        
                         Image(systemName: "chevron.right")
                     }
+                }
+                
+                
+                Button("Done") {
+                    showLanguageSettings = false
+                }
             }
-            
-            
-            Button("Done") {
-                showLanguageSettings = false
-            }
-        }
-        .padding(24)
-        .frame(width: 300)
-        .background(.regularMaterial)
-        .cornerRadius(20)
+            .padding(24)
     }
 }

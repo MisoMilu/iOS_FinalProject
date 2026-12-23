@@ -69,6 +69,31 @@ struct LyricsPage: View {
     // English is the default for now
     @State private var targetLanguage: NLLanguage = .english
     
+    // Prevent playback from restarting when returning from settings
+    @State private var hasStartedPlayback = false
+    
+    // Update the translation configuration
+    // whenever the target language changes
+    private func updateTranslationConfiguration() {
+
+        // Remove the previous translations
+        translatedLyrics = []
+
+        // Only translate if the original and target
+        // languages are different
+        if let language = detectedLanguage,
+           language != targetLanguage {
+
+            translationConfiguration = TranslationSession.Configuration(
+                source: Locale.Language(identifier: language.rawValue),
+                target: Locale.Language(identifier: targetLanguage.rawValue)
+            )
+
+        } else {
+            translationConfiguration = nil
+        }
+    }
+    
     var body: some View { // align each view to the left
        // let lyrics = song.lyrics ?? "" // Get song lyrics; use an empty string if nil
         ZStack(alignment: .bottom){
@@ -145,13 +170,21 @@ struct LyricsPage: View {
 
             }
         }
-        // Centered language settings popup
+        // Full-screen language settings
         .overlay(alignment: .center) {
             if showLanguageSettings {
-                LanguageSettingsView(
-                    showLanguageSettings: $showLanguageSettings, // Connect data to the languageSettingsView File
-                    showTranslation: $showTranslation
-                )
+
+                NavigationStack { // NEW
+                    LanguageSettingsView(
+                        showLanguageSettings: $showLanguageSettings,
+                        showTranslation: $showTranslation,
+                        detectedLanguage: detectedLanguage,
+                        targetLanguage: $targetLanguage
+                    )
+                } // NEW: Close NavigationStack
+
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Color(uiColor: .systemBackground))
             }
         }
         //.background() places something behind the existing view
@@ -176,17 +209,18 @@ struct LyricsPage: View {
         
         // hide the navigation button!
         .navigationBarBackButtonHidden(true)
-        .onAppear{
-        // Code that runs when LyricsPage appears
-           // musicPlayer.playSong(song:song)
+        .onAppear {
             print("Lyrics:", song.lyrics as Any)
+
             // Tell LibraryView that LyricsPage is now open
             isLyricsPageOpen = true
-            
-            // Only restart the song if requested
-                if shouldRestartSong {
-                    musicPlayer.playSong(song: song)
-                }
+
+            // Only restart if requested AND playback hasn't
+            // already been started by this view
+            if shouldRestartSong && !hasStartedPlayback {
+                musicPlayer.playSong(song: song)
+                hasStartedPlayback = true // NEW
+            }
         }
         .onDisappear{
             // Runs when LyricsPage disappears
@@ -227,24 +261,18 @@ struct LyricsPage: View {
                 print("Detected language:", detectedLanguage as Any)
 
                 // 4. Configure translation
-                // Only configure translation if a language was detected and the original language differs from the target language
-                if let language = detectedLanguage,
-                   language != targetLanguage {
-
-                    translationConfiguration = TranslationSession.Configuration(
-                        source: Locale.Language(identifier: language.rawValue),
-                        target: Locale.Language(identifier: targetLanguage.rawValue)
-                    )
-                } else {
-                    // No translation needed or language detection failed
-                    translationConfiguration = nil
-                    translatedLyrics = []
-                }
+                updateTranslationConfiguration()
             }
             catch{
                 //Because lyricsText is marked with @State, SwiftUI knows its value changed and updates the existing Text(lyricsText) view.
                 lyricText = "Failed to load lyrics"
             }
+        }
+        .onChange(of: targetLanguage) {
+            // use .onChange() because we want to translate the lyrics again whenever the target language changes, without restarting the song
+            
+            // Request translation in the newly selected language
+                updateTranslationConfiguration()
         }
         .translationTask(translationConfiguration) { session in
             //put in Task cause its aysnc func

@@ -13,7 +13,11 @@ struct TranslationLanguageView: View {
     //Use @Binding so it can modify that same target language
         @Binding var targetLanguage: NLLanguage
     
+        // Access SwiftUI's built-in navigation dismissal action
+        @Environment(\.dismiss) private var dismiss
+    
         // Languages available for selection
+        //these are language identifiers already defined by Apple
         let languages: [NLLanguage] = [
             .english,
             .japanese,
@@ -21,6 +25,7 @@ struct TranslationLanguageView: View {
         ]
     
         var body: some View {
+            // Displays the list of languages
             VStack {
                 Text("Translation Language")
                     .font(.title2)
@@ -29,9 +34,11 @@ struct TranslationLanguageView: View {
                 ForEach(languages, id: \.self) { language in
 
                     Button {
-                        // What happens when a language is selected?
+                        // Update the selected language
                         targetLanguage = language
-                        
+
+                        // Navigate back to LanguageSettingsView
+                        dismiss()
                     } label: {
                         Text(
                             Locale.current.localizedString(
