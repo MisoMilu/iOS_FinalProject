@@ -5,7 +5,8 @@ import SwiftData // Apple's persistent storage framework
     //entrypoint of App
     var body: some Scene { //Defines the overall application
         WindowGroup {
-            ContentView()
+            MecabTestView()
+
         }
         // Configure storage for CachedTranslation objects
         .modelContainer(for: CachedTranslation.self)

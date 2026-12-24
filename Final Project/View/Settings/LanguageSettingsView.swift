@@ -11,7 +11,8 @@ import NaturalLanguage
 struct LanguageSettingsView: View {
     //Connect with Lyrics Page (the parent who controls visibility)
     @Binding var showLanguageSettings: Bool
-    @Binding var showTranslation: Bool
+    // Receive and modify all lyric display preferences
+    @Binding var displaySettings: LyricsDisplaySettings
     
     // Receive the automatically detected language
     let detectedLanguage: NLLanguage?
@@ -35,9 +36,15 @@ struct LanguageSettingsView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 }
+                // Display Japanese-specific options only for Japanese songs
+                if detectedLanguage == .japanese {
+                    JapaneseLyricsSettingsView(
+                        settings: $displaySettings
+                    )
+                }
                 
                 // Allow the user to show or hide translations
-                Toggle("Show Translation", isOn: $showTranslation)
+                Toggle("Show Translation", isOn: $displaySettings.showTranslation)
                 
                 //button between show translation and done button
                 NavigationLink {

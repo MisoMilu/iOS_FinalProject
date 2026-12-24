@@ -10,6 +10,15 @@
       "Base",
     ],
   },
+  "packages": [
+    {
+      "kind": "remote",
+      "repository": "https://github.com/shinjukunian/Mecab-Swift",
+      "version": {
+        "branch": "master",
+      },
+    },
+  ],
   "files": [
     { "kind": "folder", "path": "Final Project", "target-membership": [ "Final Project" ] },
     {
@@ -30,6 +39,17 @@
         "compile-sources",
         "frameworks",
         "resources",
+      ],
+      "package-product-members": [
+        {
+          "package": "Mecab-Swift",
+          "product-name": "IPADic",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "Mecab-Swift",
+          "product-name": "Mecab-Swift",
+          "build-phase": { "build-phase": "frameworks" },
+        },
       ],
       "build-settings": {
         "CODE_SIGN_STYLE": "Automatic",

@@ -61,9 +61,6 @@ struct LyricsPage: View {
     // Controls the visibility of the language settings popup (because parents are responsible for it)
     @State private var showLanguageSettings = false
     
-    // Controls whether translated lyrics are displayed
-    @State private var showTranslation = true
-    
     // Tracks whether translation is currently in progress
     @State private var isTranslating = false
     
@@ -79,6 +76,15 @@ struct LyricsPage: View {
     
     // Prevent playback from restarting when returning from settings
     @State private var hasStartedPlayback = false
+    
+    // Coordinates language-specific reading generation
+    let readingService = ReadingService()
+
+    // Stores pronunciation information for each lyric line
+    @State private var lyricReadings: [LyricReading] = []
+    
+    // Stores shared lyric display preferences for all languages
+    @State private var displaySettings = LyricsDisplaySettings()
 
     // Update the translation configuration
     // whenever the target language changes
@@ -161,22 +167,20 @@ struct LyricsPage: View {
                     //OLD WAY: Text(lyricText)//conver lyricText from String to a view here
                     
                     // NEW: Show loading indicator while translating
-                       if isTranslating && showTranslation {
+                    if isTranslating && displaySettings.showTranslation {
                            ProgressView("Translating lyrics...")
                                .font(.caption)
                                .foregroundStyle(.secondary)
                        }
                     
-                    // NEW WAY: Display each parsed lyric line separately
-                    ForEach(lyricLines.indices, id: \.self) { index in
-                        LyricLineView(
-                            originalText: lyricLines[index].text,
-                            //check whether the translation is avaliable
-                            translatedText: translatedLyrics.indices.contains(index) && showTranslation
-                            ? translatedLyrics[index]
-                            : ""
-                        )
-                    }
+                    // Display the lyrics using a separate reusable content view
+                    // Display lyrics using a separate reusable content view
+                    LyricsContentView(
+                        lyricLines: lyricLines,
+                        translatedLyrics: translatedLyrics,
+                        lyricReadings: lyricReadings,
+                        settings: displaySettings
+                    )
                 }
                 //Align lyrics toward the left. Making each View wide as the screen. align the contents in box to the left
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -233,7 +237,7 @@ struct LyricsPage: View {
                 NavigationStack { // NEW
                     LanguageSettingsView(
                         showLanguageSettings: $showLanguageSettings,
-                        showTranslation: $showTranslation,
+                        displaySettings: $displaySettings,
                         detectedLanguage: detectedLanguage,
                         targetLanguage: $targetLanguage
                     )
@@ -266,14 +270,20 @@ struct LyricsPage: View {
         // hide the navigation button!
         .navigationBarBackButtonHidden(true)
         .onAppear {
+            print("LyricsPage appeared!")
             print("Lyrics:", song.lyrics as Any)
 
             // Tell LibraryView that LyricsPage is now open
             isLyricsPageOpen = true
+            // Debug playback conditions
+                print("shouldRestartSong:", shouldRestartSong)
+                print("hasStartedPlayback:", hasStartedPlayback)
+
 
             // Only restart if requested AND playback hasn't
             // already been started by this view
             if shouldRestartSong && !hasStartedPlayback {
+                print("Calling playSong()") // Debugging
                 musicPlayer.playSong(song: song)
                 hasStartedPlayback = true // NEW
             }
@@ -284,39 +294,61 @@ struct LyricsPage: View {
             isLyricsPageOpen = false
         }
         .task{
+           
             //.task is a SwiftUI view modifier that lets you run asynchronous code associated with a view.
             //Fetch lyrics when the overall page appears
             // Your existing LRCLIB API code
+
             do {
+                // Temporarily test Hiragana generation
+                   let service = FuriganaService()
+
+                   for word in ["猫", "学校", "先生", "食べる"] {
+                       let romaji = service.getRomaji(text: word)
+                       let hiragana = service.getHiragana(from: romaji)
+
+                       print(word, "→", romaji, "→", hiragana ?? "Failed")
+                   }
+                // 1. Fetch lyrics
                 let response = try await lyricService.fetchLyrics(// call fetchLyrics() from the API
                 trackName: song.title ?? "",
                 artistName: song.artist ?? ""
                 )
-                
                 // Store the raw lyrics string (big chunch of String)
                 lyricText = response.syncedLyrics ?? "No lyrics avaliable"
                 
+                // 2. Parse lyrics
                 // Create an instance of our lyrics parser
                 let parser = LyricsParser()
-
-                // 1. Convert the synchronized lyrics string into an array of LyricLine
                 lyricLines = parser.parse(lyrics: lyricText)
                 
-                // 2. Combine the parsed lyrics into one string without timestamps
+                //3  Combine parsed text without timestamps
                 var originalText: String = ""
 
                 for line in lyricLines {
                     originalText += line.text + "\n"
                 }
 
-                // 3. Detect the original language
+                // 4. Detect language
                 detectedLanguage = languageService.detectLanguage(
                     lyrics: originalText
                 )
-
                 print("Detected language:", detectedLanguage as Any)
+                
+                // 5. NEW: Generate pronunciation information
+                        lyricReadings = []
 
-                // 4. Configure translation
+                        for line in lyricLines {
+                            let reading = readingService.getReading(
+                                text: line.text,
+                                language: detectedLanguage
+                            )
+
+                            lyricReadings.append(reading)
+                        }
+                print("Reading test:", lyricReadings.first?.romanization as Any)
+
+                // 6. Configure translation
                 updateTranslationConfiguration()
             }
             catch{
@@ -344,22 +376,9 @@ struct LyricsPage: View {
             guard let sourceLanguageCode = detectedLanguage?.rawValue else {
                 return
             }
-            
+        
             let targetLanguageCode = targetLanguage.rawValue
             //language represents the language itself, while language.rawValue retrieves its associated string.Ex: "japanese" == "jp"
-            let cachedTranslation = CachedTranslation(
-                songID: songID,
-                sourceLanguage: sourceLanguageCode,
-                // Requested language code
-                targetLanguage: targetLanguageCode,
-
-                // Checks whether the original lyrics have changed
-                originalLyrics: originalLyrics,
-
-                // Stores the translation
-                translatedLyrics: translatedLyrics
-                
-            )
 
           //  for line in lyricLines {
          //       originalLyrics.append(line.text)
@@ -375,6 +394,7 @@ struct LyricsPage: View {
             isTranslating = true // Show loading indicator
 
             do {
+                
                 let result = try await translationService.translateLyrics(
                     lyrics: originalLyrics,
                     session: session
